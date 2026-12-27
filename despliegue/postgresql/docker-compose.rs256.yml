@@ -1,0 +1,59 @@
+secrets:
+  tokens_usuarios_privada:
+    file: ${NUTRIVIDA_TOKENS_DIR:-../../secretos-tokens}/usuarios.privada.pem
+  tokens_usuarios_publica:
+    file: ${NUTRIVIDA_TOKENS_DIR:-../../secretos-tokens}/usuarios.publica.pem
+  tokens_interna_autenticacion_privada:
+    file: ${NUTRIVIDA_TOKENS_DIR:-../../secretos-tokens}/interna-autenticacion.privada.pem
+  tokens_interna_autenticacion_publica:
+    file: ${NUTRIVIDA_TOKENS_DIR:-../../secretos-tokens}/interna-autenticacion.publica.pem
+  tokens_interna_clinico_privada:
+    file: ${NUTRIVIDA_TOKENS_DIR:-../../secretos-tokens}/interna-clinico.privada.pem
+  tokens_interna_clinico_publica:
+    file: ${NUTRIVIDA_TOKENS_DIR:-../../secretos-tokens}/interna-clinico.publica.pem
+  tokens_interna_agenda_privada:
+    file: ${NUTRIVIDA_TOKENS_DIR:-../../secretos-tokens}/interna-agenda.privada.pem
+  tokens_interna_agenda_publica:
+    file: ${NUTRIVIDA_TOKENS_DIR:-../../secretos-tokens}/interna-agenda.publica.pem
+
+services:
+  servicio-autenticacion:
+    environment:
+      NUTRIVIDA_TOKENS_MODO: RS256
+    secrets:
+      - source: tokens_usuarios_privada
+        target: NUTRIVIDA_TOKENS_CLAVE_PRIVADA_USUARIOS
+      - source: tokens_usuarios_publica
+        target: NUTRIVIDA_TOKENS_CLAVES_PUBLICAS_USUARIOS
+      - source: tokens_interna_autenticacion_privada
+        target: NUTRIVIDA_TOKENS_CLAVE_PRIVADA_INTERNA
+      - source: tokens_interna_clinico_publica
+        target: NUTRIVIDA_TOKENS_PUBLICA_INTERNA_CLINICO
+      - source: tokens_interna_agenda_publica
+        target: NUTRIVIDA_TOKENS_PUBLICA_INTERNA_AGENDA
+
+  servicio-clinico:
+    environment:
+      NUTRIVIDA_TOKENS_MODO: RS256
+    secrets:
+      - source: tokens_usuarios_publica
+        target: NUTRIVIDA_TOKENS_CLAVES_PUBLICAS_USUARIOS
+      - source: tokens_interna_clinico_privada
+        target: NUTRIVIDA_TOKENS_CLAVE_PRIVADA_INTERNA
+      - source: tokens_interna_autenticacion_publica
+        target: NUTRIVIDA_TOKENS_PUBLICA_INTERNA_AUTENTICACION
+      - source: tokens_interna_agenda_publica
+        target: NUTRIVIDA_TOKENS_PUBLICA_INTERNA_AGENDA
+
+  servicio-agenda:
+    environment:
+      NUTRIVIDA_TOKENS_MODO: RS256
+    secrets:
+      - source: tokens_usuarios_publica
+        target: NUTRIVIDA_TOKENS_CLAVES_PUBLICAS_USUARIOS
+      - source: tokens_interna_agenda_privada
+        target: NUTRIVIDA_TOKENS_CLAVE_PRIVADA_INTERNA
+      - source: tokens_interna_clinico_publica
+        target: NUTRIVIDA_TOKENS_PUBLICA_INTERNA_CLINICO
+      - source: tokens_interna_autenticacion_publica
+        target: NUTRIVIDA_TOKENS_PUBLICA_INTERNA_AUTENTICACION

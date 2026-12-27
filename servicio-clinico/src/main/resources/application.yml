@@ -1,0 +1,68 @@
+server:
+  port: ${PUERTO_CLINICO:8082}
+  forward-headers-strategy: ${NUTRIVIDA_FORWARD_HEADERS:none}
+
+spring:
+  application:
+    name: servicio-clinico
+  datasource:
+    url: ${NUTRIVIDA_DB_URL:jdbc:postgresql://localhost:5432/nutrivida_clinico}
+    username: ${NUTRIVIDA_DB_USUARIO:nutrivida_clinico_app}
+    password: ${NUTRIVIDA_DB_CONTRASENA:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: ${NUTRIVIDA_FLYWAY_HABILITADO:false}
+
+nutrivida:
+  version: "@project.version@"
+  demostracion:
+    habilitada: ${NUTRIVIDA_DEMOSTRACION_HABILITADA:false}
+    entornos: ${NUTRIVIDA_DEMOSTRACION_ENTORNOS:8}
+    vigencia-minutos: ${NUTRIVIDA_DEMOSTRACION_VIGENCIA_MINUTOS:30}
+    solicitudes-por-minuto-y-entorno: ${NUTRIVIDA_DEMOSTRACION_SOLICITUDES_MINUTO:240}
+    creaciones-por-origen-y-hora: ${NUTRIVIDA_DEMOSTRACION_CREACIONES_ORIGEN_HORA:6}
+    creaciones-globales-por-hora: ${NUTRIVIDA_DEMOSTRACION_CREACIONES_HORA:60}
+    longitud-maxima-texto: ${NUTRIVIDA_DEMOSTRACION_LONGITUD_TEXTO:400}
+    correo-administrador: ${NUTRIVIDA_DEMOSTRACION_CORREO_ADMINISTRADOR:admin@nutrivida.demo}
+    correo-nutricionista: ${NUTRIVIDA_DEMOSTRACION_CORREO_NUTRICIONISTA:daniela.morales@nutrivida.demo}
+    correo-paciente: ${NUTRIVIDA_DEMOSTRACION_CORREO_PACIENTE:valentina.rojas@nutrivida.demo}
+  tokens:
+    modo: ${NUTRIVIDA_TOKENS_MODO:HS256}
+    servicio: servicio-clinico
+    clave-privada-interna: ${NUTRIVIDA_TOKENS_CLAVE_PRIVADA_INTERNA:}
+    claves-publicas-usuarios: ${NUTRIVIDA_TOKENS_CLAVES_PUBLICAS_USUARIOS:}
+    claves-publicas-internas:
+      servicio-autenticacion: ${NUTRIVIDA_TOKENS_PUBLICA_INTERNA_AUTENTICACION:}
+      servicio-agenda: ${NUTRIVIDA_TOKENS_PUBLICA_INTERNA_AGENDA:}
+  seguridad:
+    secreto-jwt: ${NUTRIVIDA_JWT_SECRETO:}
+    expiracion-minutos: ${NUTRIVIDA_JWT_EXPIRACION_MINUTOS:60}
+    origenes-permitidos: ${NUTRIVIDA_ORIGENES_PERMITIDOS:http://localhost:5173}
+    secreto-pasarela: ${NUTRIVIDA_SECRETO_PASARELA:}
+    rutas-publicas-get:
+      - /api/v1/servicios
+      - /api/v1/servicios/*
+      - /api/v1/nutricionistas
+      - /api/v1/nutricionistas/*
+    rutas-publicas-post:
+      - /api/v1/solicitudes-contacto
+  revocacion:
+    url: ${NUTRIVIDA_AUTENTICACION_URL:http://localhost:8081}
+    espera-conexion-ms: ${NUTRIVIDA_REVOCACION_ESPERA_CONEXION_MS:3000}
+    espera-lectura-ms: ${NUTRIVIDA_REVOCACION_ESPERA_LECTURA_MS:3000}
+    reintentos: ${NUTRIVIDA_REVOCACION_REINTENTOS:0}
+  auditoria:
+    fuentes: ${NUTRIVIDA_AUDITORIA_FUENTES:http://localhost:8081,http://localhost:8083}
+
+springdoc:
+  api-docs:
+    enabled: ${NUTRIVIDA_DOCUMENTACION_HABILITADA:true}
+  swagger-ui:
+    enabled: ${NUTRIVIDA_DOCUMENTACION_HABILITADA:true}

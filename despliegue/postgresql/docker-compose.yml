@@ -1,0 +1,223 @@
+name: nutrivida-pg
+
+x-servicio: &servicio
+  restart: unless-stopped
+
+x-entorno: &entorno
+  SPRING_CONFIG_IMPORT: optional:configtree:/run/secrets/
+  NUTRIVIDA_COOKIE_SEGURA: "false"
+  NUTRIVIDA_FORWARD_HEADERS: framework
+  NUTRIVIDA_ORIGENES_PERMITIDOS: http://localhost:${NUTRIVIDA_PG_PUERTO_WEB:-9180}
+  NUTRIVIDA_AUTENTICACION_URL: http://servicio-autenticacion:8081
+  NUTRIVIDA_URL_CLINICO: http://servicio-clinico:8082
+
+x-migracion: &migracion
+  image: flyway/flyway:11-alpine
+  entrypoint: ["/bin/sh", "-c", "FLYWAY_PASSWORD=\"$$(cat /run/secrets/contrasena_migrador)\" exec flyway -connectRetries=30 migrate"]
+  networks:
+    - datos
+  depends_on:
+    postgresql:
+      condition: service_healthy
+
+networks:
+  datos:
+    internal: true
+    ipam:
+      config:
+        - subnet: ${NUTRIVIDA_PG_SUBRED_DATOS:-10.231.20.0/24}
+  aplicacion:
+    ipam:
+      config:
+        - subnet: ${NUTRIVIDA_PG_SUBRED_APLICACION:-10.231.21.0/24}
+
+volumes:
+  datos_postgresql:
+
+secrets:
+  superusuario:
+    file: ${NUTRIVIDA_PG_DIR_SECRETOS:-../../secretos-postgresql}/superusuario
+  autenticacion_migrador:
+    file: ${NUTRIVIDA_PG_DIR_SECRETOS:-../../secretos-postgresql}/autenticacion_migrador
+  autenticacion_app:
+    file: ${NUTRIVIDA_PG_DIR_SECRETOS:-../../secretos-postgresql}/autenticacion_app
+  autenticacion_respaldo:
+    file: ${NUTRIVIDA_PG_DIR_SECRETOS:-../../secretos-postgresql}/autenticacion_respaldo
+  autenticacion_restauracion:
+    file: ${NUTRIVIDA_PG_DIR_SECRETOS:-../../secretos-postgresql}/autenticacion_restauracion
+  clinico_migrador:
+    file: ${NUTRIVIDA_PG_DIR_SECRETOS:-../../secretos-postgresql}/clinico_migrador
+  clinico_app:
+    file: ${NUTRIVIDA_PG_DIR_SECRETOS:-../../secretos-postgresql}/clinico_app
+  clinico_respaldo:
+    file: ${NUTRIVIDA_PG_DIR_SECRETOS:-../../secretos-postgresql}/clinico_respaldo
+  clinico_restauracion:
+    file: ${NUTRIVIDA_PG_DIR_SECRETOS:-../../secretos-postgresql}/clinico_restauracion
+  agenda_migrador:
+    file: ${NUTRIVIDA_PG_DIR_SECRETOS:-../../secretos-postgresql}/agenda_migrador
+  agenda_app:
+    file: ${NUTRIVIDA_PG_DIR_SECRETOS:-../../secretos-postgresql}/agenda_app
+  agenda_respaldo:
+    file: ${NUTRIVIDA_PG_DIR_SECRETOS:-../../secretos-postgresql}/agenda_respaldo
+  agenda_restauracion:
+    file: ${NUTRIVIDA_PG_DIR_SECRETOS:-../../secretos-postgresql}/agenda_restauracion
+  jwt:
+    file: ${NUTRIVIDA_PG_DIR_SECRETOS:-../../secretos-postgresql}/jwt
+  administrador:
+    file: ${NUTRIVIDA_PG_DIR_SECRETOS:-../../secretos-postgresql}/administrador
+
+services:
+  postgresql:
+    <<: *servicio
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/superusuario
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --auth-local=trust
+    secrets:
+      - superusuario
+      - autenticacion_migrador
+      - autenticacion_app
+      - autenticacion_respaldo
+      - autenticacion_restauracion
+      - clinico_migrador
+      - clinico_app
+      - clinico_respaldo
+      - clinico_restauracion
+      - agenda_migrador
+      - agenda_app
+      - agenda_respaldo
+      - agenda_restauracion
+    volumes:
+      - datos_postgresql:/var/lib/postgresql/data
+      - ./crear-identidades.sh:/docker-entrypoint-initdb.d/10-crear-identidades.sh:ro
+    networks:
+      - datos
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  migracion-autenticacion:
+    <<: *migracion
+    environment:
+      FLYWAY_URL: jdbc:postgresql://postgresql:5432/nutrivida_autenticacion
+      FLYWAY_USER: nutrivida_autenticacion_migrador
+    volumes:
+      - ../../servicio-autenticacion/src/main/resources/db/migration:/flyway/sql:ro
+    secrets:
+      - source: autenticacion_migrador
+        target: contrasena_migrador
+
+  migracion-clinico:
+    <<: *migracion
+    environment:
+      FLYWAY_URL: jdbc:postgresql://postgresql:5432/nutrivida_clinico
+      FLYWAY_USER: nutrivida_clinico_migrador
+    volumes:
+      - ../../servicio-clinico/src/main/resources/db/migration:/flyway/sql:ro
+    secrets:
+      - source: clinico_migrador
+        target: contrasena_migrador
+
+  migracion-agenda:
+    <<: *migracion
+    environment:
+      FLYWAY_URL: jdbc:postgresql://postgresql:5432/nutrivida_agenda
+      FLYWAY_USER: nutrivida_agenda_migrador
+    volumes:
+      - ../../servicio-agenda/src/main/resources/db/migration:/flyway/sql:ro
+    secrets:
+      - source: agenda_migrador
+        target: contrasena_migrador
+
+  servicio-autenticacion:
+    <<: *servicio
+    build:
+      context: ../..
+      args:
+        SERVICIO: servicio-autenticacion
+    environment:
+      <<: *entorno
+      NUTRIVIDA_DB_URL: jdbc:postgresql://postgresql:5432/nutrivida_autenticacion
+      NUTRIVIDA_DB_USUARIO: nutrivida_autenticacion_app
+      NUTRIVIDA_ADMIN_CORREO: admin@nutrivida.test
+    secrets:
+      - source: autenticacion_app
+        target: NUTRIVIDA_DB_CONTRASENA
+      - source: jwt
+        target: NUTRIVIDA_JWT_SECRETO
+      - source: administrador
+        target: NUTRIVIDA_ADMIN_CONTRASENA
+    networks:
+      - datos
+      - aplicacion
+    ports:
+      - "127.0.0.1:${NUTRIVIDA_PG_PUERTO_AUTENTICACION:-9181}:8081"
+    depends_on:
+      migracion-autenticacion:
+        condition: service_completed_successfully
+
+  servicio-clinico:
+    <<: *servicio
+    build:
+      context: ../..
+      args:
+        SERVICIO: servicio-clinico
+    environment:
+      <<: *entorno
+      NUTRIVIDA_DB_URL: jdbc:postgresql://postgresql:5432/nutrivida_clinico
+      NUTRIVIDA_DB_USUARIO: nutrivida_clinico_app
+      NUTRIVIDA_AUDITORIA_FUENTES: http://servicio-autenticacion:8081,http://servicio-agenda:8083
+    secrets:
+      - source: clinico_app
+        target: NUTRIVIDA_DB_CONTRASENA
+      - source: jwt
+        target: NUTRIVIDA_JWT_SECRETO
+    networks:
+      - datos
+      - aplicacion
+    ports:
+      - "127.0.0.1:${NUTRIVIDA_PG_PUERTO_CLINICO:-9182}:8082"
+    depends_on:
+      migracion-clinico:
+        condition: service_completed_successfully
+
+  servicio-agenda:
+    <<: *servicio
+    build:
+      context: ../..
+      args:
+        SERVICIO: servicio-agenda
+    environment:
+      <<: *entorno
+      NUTRIVIDA_DB_URL: jdbc:postgresql://postgresql:5432/nutrivida_agenda
+      NUTRIVIDA_DB_USUARIO: nutrivida_agenda_app
+    secrets:
+      - source: agenda_app
+        target: NUTRIVIDA_DB_CONTRASENA
+      - source: jwt
+        target: NUTRIVIDA_JWT_SECRETO
+    networks:
+      - datos
+      - aplicacion
+    ports:
+      - "127.0.0.1:${NUTRIVIDA_PG_PUERTO_AGENDA:-9183}:8083"
+    depends_on:
+      migracion-agenda:
+        condition: service_completed_successfully
+
+  frontend:
+    <<: *servicio
+    build:
+      context: ../../../front-nutrivida
+    volumes:
+      - ./nginx.conf.template:/etc/nginx/templates/default.conf.template:ro
+    networks:
+      - aplicacion
+    ports:
+      - "127.0.0.1:${NUTRIVIDA_PG_PUERTO_WEB:-9180}:80"
+    depends_on:
+      - servicio-autenticacion
+      - servicio-clinico
+      - servicio-agenda

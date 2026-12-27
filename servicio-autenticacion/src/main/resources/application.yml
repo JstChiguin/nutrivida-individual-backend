@@ -1,0 +1,84 @@
+server:
+  port: ${PUERTO_AUTENTICACION:8081}
+  forward-headers-strategy: ${NUTRIVIDA_FORWARD_HEADERS:none}
+  tomcat:
+    remoteip:
+      remote-ip-header: ${NUTRIVIDA_CABECERA_IP_REMOTA:}
+
+spring:
+  application:
+    name: servicio-autenticacion
+  datasource:
+    url: ${NUTRIVIDA_DB_URL:jdbc:postgresql://localhost:5432/nutrivida_autenticacion}
+    username: ${NUTRIVIDA_DB_USUARIO:nutrivida_autenticacion_app}
+    password: ${NUTRIVIDA_DB_CONTRASENA:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: ${NUTRIVIDA_FLYWAY_HABILITADO:false}
+
+nutrivida:
+  version: "@project.version@"
+  demostracion:
+    habilitada: ${NUTRIVIDA_DEMOSTRACION_HABILITADA:false}
+    entornos: ${NUTRIVIDA_DEMOSTRACION_ENTORNOS:8}
+    vigencia-minutos: ${NUTRIVIDA_DEMOSTRACION_VIGENCIA_MINUTOS:30}
+    solicitudes-por-minuto-y-entorno: ${NUTRIVIDA_DEMOSTRACION_SOLICITUDES_MINUTO:240}
+    creaciones-por-origen-y-hora: ${NUTRIVIDA_DEMOSTRACION_CREACIONES_ORIGEN_HORA:6}
+    creaciones-globales-por-hora: ${NUTRIVIDA_DEMOSTRACION_CREACIONES_HORA:60}
+    longitud-maxima-texto: ${NUTRIVIDA_DEMOSTRACION_LONGITUD_TEXTO:400}
+    turnstile:
+      clave-secreta: ${NUTRIVIDA_TURNSTILE_CLAVE_SECRETA:}
+      url-verificacion: ${NUTRIVIDA_TURNSTILE_URL_VERIFICACION:https://challenges.cloudflare.com/turnstile/v0/siteverify}
+    correo-administrador: ${NUTRIVIDA_DEMOSTRACION_CORREO_ADMINISTRADOR:admin@nutrivida.demo}
+    correo-nutricionista: ${NUTRIVIDA_DEMOSTRACION_CORREO_NUTRICIONISTA:daniela.morales@nutrivida.demo}
+    correo-paciente: ${NUTRIVIDA_DEMOSTRACION_CORREO_PACIENTE:valentina.rojas@nutrivida.demo}
+  tokens:
+    modo: ${NUTRIVIDA_TOKENS_MODO:HS256}
+    servicio: servicio-autenticacion
+    clave-privada-interna: ${NUTRIVIDA_TOKENS_CLAVE_PRIVADA_INTERNA:}
+    clave-privada-usuarios: ${NUTRIVIDA_TOKENS_CLAVE_PRIVADA_USUARIOS:}
+    claves-publicas-usuarios: ${NUTRIVIDA_TOKENS_CLAVES_PUBLICAS_USUARIOS:}
+    claves-publicas-internas:
+      servicio-clinico: ${NUTRIVIDA_TOKENS_PUBLICA_INTERNA_CLINICO:}
+      servicio-agenda: ${NUTRIVIDA_TOKENS_PUBLICA_INTERNA_AGENDA:}
+  seguridad:
+    secreto-jwt: ${NUTRIVIDA_JWT_SECRETO:}
+    expiracion-minutos: ${NUTRIVIDA_JWT_EXPIRACION_MINUTOS:15}
+    origenes-permitidos: ${NUTRIVIDA_ORIGENES_PERMITIDOS:http://localhost:5173}
+    secreto-pasarela: ${NUTRIVIDA_SECRETO_PASARELA:}
+    rutas-publicas-get:
+      - /api/v1/demostracion/estado
+    rutas-publicas-post:
+      - /api/v1/demostracion/sesiones
+      - /api/v1/autenticacion/registro
+      - /api/v1/autenticacion/iniciar-sesion
+      - /api/v1/autenticacion/refrescar
+  sesion:
+    maxima-horas: ${NUTRIVIDA_SESION_MAXIMA_HORAS:8}
+    cookie-segura: ${NUTRIVIDA_COOKIE_SEGURA:true}
+    cookie-same-site: ${NUTRIVIDA_COOKIE_SAME_SITE:Lax}
+  servicios:
+    clinico-url: ${NUTRIVIDA_URL_CLINICO:http://localhost:8082}
+    agenda-url: ${NUTRIVIDA_URL_AGENDA:http://localhost:8083}
+  limite-acceso:
+    habilitado: ${NUTRIVIDA_LIMITE_ACCESO_HABILITADO:true}
+    intentos-por-cuenta-y-origen: ${NUTRIVIDA_LIMITE_INTENTOS_CUENTA_ORIGEN:5}
+    intentos-por-origen: ${NUTRIVIDA_LIMITE_INTENTOS_ORIGEN:40}
+    intentos-por-cuenta: ${NUTRIVIDA_LIMITE_INTENTOS_CUENTA:40}
+    ventana-minutos: ${NUTRIVIDA_LIMITE_VENTANA_MINUTOS:15}
+  administrador:
+    correo: ${NUTRIVIDA_ADMIN_CORREO:}
+    contrasena: ${NUTRIVIDA_ADMIN_CONTRASENA:}
+
+springdoc:
+  api-docs:
+    enabled: ${NUTRIVIDA_DOCUMENTACION_HABILITADA:true}
+  swagger-ui:
+    enabled: ${NUTRIVIDA_DOCUMENTACION_HABILITADA:true}

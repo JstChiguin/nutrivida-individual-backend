@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: servicio-agenda
+  datasource:
+    url: ${NUTRIVIDA_PG_SERVIDOR_PRUEBAS:jdbc:postgresql://localhost:55432}/nutrivida_pruebas_agenda
+    username: ${NUTRIVIDA_PG_USUARIO_PRUEBAS:postgres}
+    password: ${NUTRIVIDA_PG_CONTRASENA_PRUEBAS:}
+    hikari:
+      maximum-pool-size: 12
+      minimum-idle: 1
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+
+nutrivida:
+  version: "@project.version@"
+  seguridad:
+    secreto-jwt: secreto-solo-para-pruebas-automatizadas-0123456789
+    expiracion-minutos: 30
+    origenes-permitidos: http://localhost:5173
+  agenda:
+    zona-horaria: America/Santiago
+    horas-minimas-cancelacion: 2
+    paso-oferta-minutos: 30
+    url-clinico: http://localhost:65001

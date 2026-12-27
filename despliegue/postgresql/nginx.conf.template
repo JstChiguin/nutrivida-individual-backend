@@ -1,0 +1,33 @@
+geo $proxy_confiable {
+    default 0;
+}
+
+map "$proxy_confiable:$http_x_forwarded_proto" $esquema_original {
+    "~^1:(https?)$" $1;
+    default $scheme;
+}
+
+resolver 127.0.0.11 valid=10s ipv6=off;
+
+upstream backend_autenticacion {
+    zone backend_autenticacion 64k;
+    server servicio-autenticacion:8081 resolve;
+}
+
+upstream backend_clinico {
+    zone backend_clinico 64k;
+    server servicio-clinico:8082 resolve;
+}
+
+upstream backend_agenda {
+    zone backend_agenda 64k;
+    server servicio-agenda:8083 resolve;
+}
+
+server {
+    listen 80;
+    server_name _;
+    server_tokens off;
+
+    include /etc/nginx/nutrivida/ubicaciones.conf;
+}
