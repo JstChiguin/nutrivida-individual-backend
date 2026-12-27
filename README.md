@@ -14,6 +14,12 @@ Aportes de la continuación individual: migración de MongoDB a PostgreSQL con F
 
 No se incluye licencia de distribución: todos los derechos permanecen reservados y el código compartido conserva a sus autores.
 
+## Reconocimientos
+
+- **Proyecto académico grupal** (asignatura Desarrollo Fullstack II, Duoc UC): trabajo colaborativo de Arlette, Victoria y Chiguin.
+- **Orientación académica:** el profesor de la asignatura.
+- **Continuación individual:** desarrollada por Chiguin a partir de ese proyecto. Los aportes de esta etapa no atribuyen a una sola persona el código compartido.
+
 ## Tecnologías
 
 Java 21, Spring Boot 4, Spring Security, JWT, BCrypt, PostgreSQL, Flyway, OpenAPI/Swagger, Maven, JUnit, Docker y GitHub Actions. La carpeta `mongodb/` es antecedente de la etapa académica.

@@ -27,4 +27,4 @@ Actualizado el 27-12-2026 · by Chiguin
 | Mitigación | `FormatoToken` rechaza, antes de analizar, todo lo que no sea un token de tres partes de hasta 8 192 caracteres (un JWE tiene cinco) |
 | Verificación | `FormatosDeTokenPruebas`: JWE comprimido (RSA-OAEP y directo), sin firma, demasiado largo y token propio válido |
 | Riesgo residual | La biblioteca vulnerable sigue presente. Agregar en el futuro descifrado de JWE reabriría la exposición. No se ejecutó una bomba de descompresión ni hubo auditoría externa |
-| Seguimiento | La alerta de Dependabot permanece abierta. Revisar en cada entrega, y al menos mensualmente, si existe una versión posterior a 0.13.0; al publicarse, actualizar y repetir las pruebas |
+| Seguimiento | La alerta de Dependabot permanece abierta. `.github/dependabot.yml` comprueba cada semana si hay versiones nuevas de `io.jsonwebtoken`. Revisar en cada entrega, y al menos mensualmente, si existe una versión posterior a 0.13.0; al publicarse, actualizar y repetir las pruebas |
