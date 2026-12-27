@@ -39,6 +39,11 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
+      - name: Crear las bases de prueba
+        run: |
+          for base in autenticacion clinico agenda; do
+            PGPASSWORD="$NUTRIVIDA_PG_CONTRASENA_PRUEBAS" createdb -h localhost -p 55432 -U postgres "nutrivida_pruebas_$base"
+          done
       - run: mvn -B -ntp verify
       - name: Exigir que no se omitan pruebas
         run: |
