@@ -185,7 +185,7 @@ public class ServicioTokens {
                     .verifyWith(clave)
                     .requireIssuer(propiedades.emisor())
                     .build()
-                    .parseSignedClaims(token);
+                    .parseSignedClaims(FormatoToken.exigirFirmado(token));
         }
         return Jwts.parser()
                 .sig().clear().add(Jwts.SIG.RS256).and()
@@ -199,7 +199,7 @@ public class ServicioTokens {
                 .requireAudience(propiedadesTokens.audienciaUsuarios())
                 .require(RECLAMO_PROPOSITO, PROPOSITO_USUARIO)
                 .build()
-                .parseSignedClaims(token);
+                .parseSignedClaims(FormatoToken.exigirFirmado(token));
     }
 
     private static String identificadorUsuarios(PublicKey publica) {

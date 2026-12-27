@@ -117,7 +117,7 @@ final class TokensInternosAsimetricos {
                     .require(RECLAMO_PROPOSITO, PROPOSITO_INTERNO)
                     .clockSkewSeconds(DESFASE_RELOJ_SEGUNDOS)
                     .build()
-                    .parseSignedClaims(token);
+                    .parseSignedClaims(FormatoToken.exigirFirmado(token));
             return construir(firmado);
         } catch (JwtException | IllegalArgumentException excepcion) {
             return Optional.empty();
